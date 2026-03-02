@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wilbord — IA | Clube de Compostagem e Horta Escolar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@600&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0f0e;
+      --card: #0f1714;
+      --muted: #bfc9c3;
+      --accent: #2f4a40;
+      --ice: #f1f5f4;
+      --radius: 14px;
+      --glass-border: rgba(255, 255, 255, 0.04);
+      --soft-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      height: 90vh;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1rem;
+      width: 100%;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--soft-shadow);
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: var(--card);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-header .mascot {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .sidebar-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--ice);
+      margin: 0;
+      user-select: none;
+    }
+
+    .sidebar p.description {
+      font-size: 0.9rem;
+      color: #c9d5cf;
+      margin-bottom: 1.25rem;
+      user-select: text;
+    }
+
+    .topic-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      padding: 1rem 1rem 1rem 1.1rem;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .topic-card:hover {
+      background: rgba(47, 74, 64, 0.18);
+      border-color: rgba(47, 74, 64, 0.5);
+    }
+
+    .topic-card strong {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--ice);
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .topic-card small {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    /* Chat */
+    section.chat {
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      height: 100%;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .chat-header {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      user-select: none;
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: 1.25rem;
+      color: var(--ice);
+    }
+
+    .chat-header .actions button {
+      margin-left: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--ice);
+      border-radius: 8px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .chat-header .actions button:hover {
+      background: rgba(47, 74, 64, 0.4);
+    }
+
+    #messages {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--card);
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 0.9rem 1rem;
+      border-radius: 18px;
+      font-size: 1rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .msg.user {
+      background-color: #34D399;
+      color: #0f172a;
+      align-self: flex-end;
+      font-weight: 600;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .msg.bot {
+      background-color: #222;
+      color: #ddd;
+      align-self: flex-start;
+      font-weight: 500;
+      border-radius: 18px 18px 18px 4px;
+    }
+
+    .msg.error {
+      background-color: rgba(180, 60, 60, 0.28);
+      border: 1px solid rgba(220, 80, 80, 0.4);
+      color: #ff9d9d;
+      user-select: none;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      margin-left: 6px;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--ice);
+      opacity: 0.6;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes pulse {
+      0%,
+      60%,
+      100% {
+        transform: scale(1);
+        opacity: 0.6;
+      }
+
+      30% {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* Quick topics buttons below chat */
+    .quick-topics {
+      padding: 0.5rem 1.5rem 0.5rem 1.5rem;
+      background: var(--card);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .quick-topics button {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--ice);
+      padding: 0.4rem 0.9rem;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      font-size: 0.875rem;
+      gap: 0.3rem;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+
+    .quick-topics button:hover {
+      background: rgba(47, 74, 64, 0.45);
+    }
+
+    /* Input area */
+    form.input-area {
+      padding: 1rem 1.5rem;
+      background: var(--card);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    form.input-area input[type="text"] {
+      flex-grow: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #222;
+      color: var(--ice);
+      font-size: 1rem;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.25s ease;
+    }
+
+    form.input-area input[type="text"]:focus {
+      border-color: var(--accent);
+      background: #1a2a23;
+    }
+
+    form.input-area button[type="submit"] {
+      background-color: var(--accent);
+      color: #0f172a;
+      border-radius: 12px;
+      font-weight: 700;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.25s ease;
+    }
+
+    form.input-area button[type="submit"]:hover {
+      background-color: #28a07f;
+    }
+
+    form.input-area button[type="submit"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Scrollbar for messages and sidebar */
+    #messages::-webkit-scrollbar,
+    aside.sidebar::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #messages::-webkit-scrollbar-thumb,
+    aside.sidebar::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" role="main" aria-label="Aplicativo Wilbord de composição de resíduos e assistente virtual">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Menu lateral com tópicos">
+      <div class="sidebar-header">
+        <div class="mascot" aria-hidden="true" title="Logotipo Wilbord">
+          <svg width="32" height="32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M18 68c2-14 18-28 38-28 14 0 28 6 34 16 3 5 4 9 4 12 0 10-9 18-20 18H34c-8 0-14-6-16-18z"
+              fill="#f1f5f4" />
+            <path
+              d="M54 36c8-8 20-10 28-8 4 1 6 2 6 6 0 6-6 8-10 10-8 4-24 4-34 0-6-2-8-8-4-14 4-6 12-10 18-10 6 0 8 2 10 6z"
+              fill="#0c0f0e" />
+          </svg>
+        </div>
+        <h1>Wilbord</h1>
+      </div>
+      <p class="description">Assistente ecológico do Clube de Compostagem e Horta Escolar</p>
+      <div class="topic-card" tabindex="0" role="button" aria-pressed="false">
+        <strong>🌱 Compostagem</strong>
+        <small>Transforme resíduos orgânicos em adubo de qualidade</small>
+      </div>
+      <div class="topic-card" tabindex="0" role="button" aria-pressed="false">
+        <strong>💧 Irrigação</strong>
+        <small>Sistemas eficientes de rega para hortas saudáveis</small>
+      </div>
+      <div class="topic-card" tabindex="0" role="button" aria-pressed="false">
+        <strong>🤖 Automação</strong>
+        <small>Tecnologia a serviço da agricultura sustentável</small>
+      </div>
+      <div class="topic-card" tabindex="0" role="button" aria-pressed="false">
+        <strong>🔬 Pesquisa Científica</strong>
+        <small>Iniciação científica na prática escolar</small>
+      </div>
+    </aside>
+
+    <!-- Chat -->
+    <section class="chat" aria-label="Área do chat com o assistente Wilbord">
+      <header class="chat-header">
+        <h2>Wilbord — Assistente</h2>
+        <div class="actions" role="group" aria-label="Ações do chat">
+          <button id="btnHistory" title="Mostrar histórico" aria-live="polite">
+            📊 Histórico
+          </button>
+          <button id="btnClear" title="Limpar chat">🗑️ Limpar</button>
+          <button id="btnTips" title="Mostrar dicas">💡 Dicas</button>
+        </div>
+      </header>
+
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="msg bot" aria-label="Mensagem inicial">
+          Olá! Sou <strong>Wilbord</strong>. Posso ajudar com compostagem, irrigação e práticas sustentáveis.<br> Clique nos tópicos ao lado para explorar! 🌱
+        </div>
+      </div>
+
+      <div class="quick-topics" aria-label="Tópicos rápidos">
+        <button data-text="Como começar uma composteira?">🌱 Compostagem</button>
+        <button data-text="Quais minhocas são melhores?">🐛 Minhocas</button>
+        <button data-text="Como economizar água na horta?">💧 Irrigação</button>
+        <button data-text="Quais sensores usar na automação?">🤖 Sensores</button>
+      </div>
+
+      <form id="chatForm" class="input-area" aria-label="Enviar pergunta">
+        <input id="inputMessage" type="text" autocomplete="off" placeholder="Escreva sua pergunta..."
+          aria-label="Campo para digitar a pergunta" required />
+        <button id="sendButton" type="submit" aria-label="Enviar pergunta">Enviar</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const WEBHOOK = 'https://aula-n8n.w1nf27.easypanel.host/webhook/wilbord-chat';
+
+      const messagesEl = document.getElementById('messages');
+      const chatForm = document.getElementById('chatForm');
+      const inputMessage = document.getElementById('inputMessage');
+      const sendButton = document.getElementById('sendButton');
+      const quickTopics = document.querySelectorAll('.quick-topics button');
+      const btnClear = document.getElementById('btnClear');
+      const btnHistory = document.getElementById('btnHistory');
+      const btnTips = document.getElementById('btnTips');
+
+      let chatHistory = [];
+
+      function appendMessage(text, sender = 'bot', isHTML = false) {
+        const div = document.createElement('div');
+        div.classList.add('msg', sender);
+        if (isHTML) div.innerHTML = text;
+        else div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        return div;
+      }
+
+      function clearChat() {
+        messagesEl.innerHTML = '';
+        appendMessage(
+          'Olá! Sou <strong>Wilbord</strong>. Posso ajudar com compostagem, irrigação e práticas sustentáveis.<br> Clique nos tópicos ao lado para explorar! 🌱',
+          'bot',
+          true
+        );
+        chatHistory = [];
+      }
+
+      async function sendMessage(question) {
+        appendMessage(question, 'user');
+        inputMessage.value = '';
+        sendButton.disabled = true;
+
+        const waitingMsg = appendMessage('<em>Wilbord está pensando...</em>', 'bot', true);
+
+        try {
+          const response = await fetch(WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pergunta: question }),
+          });
+
+          const rawText = await response.text();
+          console.log('Resposta bruta do webhook:', rawText);
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch { /* JSON inválido */ }
+
+          const aiAnswer =
+            (data && (data.resposta || data.answer || data.text || data.message)) || rawText || 'Desculpe, não consegui entender a resposta.';
+
+          waitingMsg.remove();
+          appendMessage(aiAnswer, 'bot', true);
+
+          chatHistory.push({ user: question, bot: aiAnswer });
+
+        } catch (e) {
+          waitingMsg.remove();
+          appendMessage('Erro ao obter resposta do Wilbord. Tente novamente.', 'bot');
+          console.error('Erro:', e);
+        } finally {
+          sendButton.disabled = false;
+          inputMessage.focus();
+        }
+      }
+
+      chatForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const question = inputMessage.value.trim();
+        if (!question) return;
+        sendMessage(question);
+      });
+
+      quickTopics.forEach(button => {
+        button.addEventListener('click', () => {
+          inputMessage.value = button.dataset.text;
+          inputMessage.focus();
+        });
+      });
+
+      btnClear.addEventListener('click', clearChat);
+
+      // Inicializa chat com a mensagem inicial
+      clearChat();
+    })();
+  </script>
+</body>
+
+</html>
